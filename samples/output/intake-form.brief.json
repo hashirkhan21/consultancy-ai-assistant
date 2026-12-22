@@ -1,0 +1,45 @@
+{
+  "contact_name": "Priya Shah",
+  "role": "Operations Director",
+  "company": "Northbank Logistics",
+  "industry": "Freight forwarding",
+  "company_size": "35",
+  "problem": "Onboarding a new customer takes about 3 weeks. Account details live in four spreadsheets and get copied by hand into the booking system, so things are missed and customers chase us.",
+  "goals": [
+    "Onboarding done in 1 week",
+    "No more copy and paste between spreadsheets",
+    "Customers get a clear welcome pack on day one"
+  ],
+  "current_state": "We bought a CRM last year but the team went back to spreadsheets after a month.",
+  "success_measures": [
+    "Onboarding done in 1 week"
+  ],
+  "budget_text": "\u00a33,000 - \u00a35,000",
+  "budget_low": 3000.0,
+  "budget_high": 5000.0,
+  "timeline_text": "Within 6 weeks, before our busy season",
+  "timeline_weeks": 6,
+  "decision_maker": "Me and our MD, Tom Reid",
+  "recommended_service": {
+    "key": "ops-diagnostic",
+    "name": "Operations Diagnostic",
+    "reasons": [
+      "you mentioned: onboarding, spreadsheets"
+    ]
+  },
+  "fit": {
+    "score": 100,
+    "level": "strong",
+    "reasons": [
+      "stated budget covers the recommended service",
+      "decision maker named",
+      "timeline allows the full engagement",
+      "goals include a measurable target"
+    ]
+  },
+  "risks": [
+    "A previous attempt stalled; find out why before repeating the approach."
+  ],
+  "missing_info": [],
+  "source": "offline"
+}

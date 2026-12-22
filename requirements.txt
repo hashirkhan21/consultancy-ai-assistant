@@ -1,0 +1,4 @@
+# The workflows themselves need only the Python standard library.
+# Install one of these only if you set LLM_PROVIDER.
+anthropic>=2.20   # LLM_PROVIDER=anthropic
+openai>=1.50      # LLM_PROVIDER=openai

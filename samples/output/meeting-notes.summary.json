@@ -1,0 +1,62 @@
+{
+  "title": "Discovery call, Northbank Logistics",
+  "meeting_date": "2026-12-17",
+  "attendees": [
+    "Priya Shah",
+    "Tom Reid",
+    "Alex Morgan"
+  ],
+  "client_contact": "Priya Shah",
+  "summary": [
+    "Onboarding takes about 3 weeks; most of it is waiting on account details",
+    "Four spreadsheets hold customer data; booking system is updated by hand",
+    "Tom worried about staff time during busy season (starts February)"
+  ],
+  "decisions": [
+    "Start with customer onboarding, invoicing can wait",
+    "Keep the booking system, no new software this quarter"
+  ],
+  "actions": [
+    {
+      "owner": "Priya Shah",
+      "task": "Send the current onboarding checklist",
+      "due_text": "by Friday",
+      "due": "2026-12-18",
+      "side": "client"
+    },
+    {
+      "owner": "Tom Reid",
+      "task": "Get Alex read-only access to the booking system",
+      "due_text": "next week",
+      "due": "2026-12-21",
+      "side": "client"
+    },
+    {
+      "owner": "Alex Morgan",
+      "task": "Map the current onboarding process and share it",
+      "due_text": "by 12 Jan",
+      "due": "2027-01-12",
+      "side": "us"
+    },
+    {
+      "owner": "Alex Morgan",
+      "task": "Send the scoped proposal",
+      "due_text": "by end of week",
+      "due": "2026-12-18",
+      "side": "us"
+    },
+    {
+      "owner": "Unassigned",
+      "task": "Share three example customer files",
+      "due_text": "by 8 Jan",
+      "due": "2027-01-08",
+      "side": "client"
+    }
+  ],
+  "open_questions": [
+    "Does finance need to sign off anything over \u00a35k?",
+    "Can the welcome pack be sent from the booking system?"
+  ],
+  "next_meeting": "14 Jan, 10am, video call",
+  "source": "offline"
+}

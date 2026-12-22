@@ -1,0 +1,51 @@
+{
+  "name": "Alex Morgan",
+  "business": "Morgan Operations Consulting",
+  "email_signature": "Alex Morgan\nMorgan Operations Consulting",
+  "currency_symbol": "£",
+  "proposal_valid_days": 30,
+  "services": [
+    {
+      "key": "ops-diagnostic",
+      "name": "Operations Diagnostic",
+      "summary": "It finds where time is lost in your core processes and gives you a ranked plan to fix it.",
+      "keywords": ["process", "processes", "bottleneck", "manual", "slow", "onboarding", "admin", "spreadsheet", "spreadsheets", "inefficient", "handover", "workflow"],
+      "price": 2500,
+      "price_note": "fixed fee, 50% at kick-off",
+      "min_budget": 2000,
+      "phases": [
+        {"name": "Discovery", "weeks": 1, "deliverables": ["Interviews with the people who run the process", "Current process map"]},
+        {"name": "Analysis", "weeks": 1, "deliverables": ["Where time and errors come from, with rough hours per week"]},
+        {"name": "Plan", "weeks": 1, "deliverables": ["Ranked list of fixes by hours saved and effort", "Walk-through session with your team"]}
+      ]
+    },
+    {
+      "key": "ai-automation",
+      "name": "AI Workflow Pilot",
+      "summary": "It automates one repetitive workflow end to end with AI, running on your own accounts so you own it.",
+      "keywords": ["ai", "automate", "automation", "chatgpt", "reporting", "data entry", "repetitive", "copy and paste", "emails"],
+      "price": 4500,
+      "price_note": "fixed fee, 50% at kick-off",
+      "min_budget": 3500,
+      "phases": [
+        {"name": "Scope", "weeks": 1, "deliverables": ["Pick the workflow with the most hours to save", "Success measure agreed"]},
+        {"name": "Build", "weeks": 3, "deliverables": ["Working automation on your accounts", "Tested on real past examples"]},
+        {"name": "Handover", "weeks": 1, "deliverables": ["Short guide and recorded walk-through", "Two weeks of fixes included"]}
+      ]
+    },
+    {
+      "key": "growth-strategy",
+      "name": "Growth Strategy Sprint",
+      "summary": "It sets out where the next stage of growth should come from, with a 90-day plan to start on.",
+      "keywords": ["growth", "grow", "revenue", "pricing", "new market", "sales", "positioning", "expand", "expansion"],
+      "price": 6000,
+      "price_note": "fixed fee, in two payments",
+      "min_budget": 5000,
+      "phases": [
+        {"name": "Research", "weeks": 2, "deliverables": ["Customer and competitor interviews", "Numbers review"]},
+        {"name": "Options", "weeks": 2, "deliverables": ["Three growth options with costs and risks"]},
+        {"name": "90-day plan", "weeks": 2, "deliverables": ["Chosen option turned into a 90-day plan with owners"]}
+      ]
+    }
+  ]
+}
