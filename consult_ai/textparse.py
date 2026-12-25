@@ -34,6 +34,25 @@ def _to_number(num: str, k: str | None) -> float:
     return value * 1000 if k else value
 
 
+_RANGE = re.compile(
+    r"(?P<cur1>[£$€])?\s*(?P<a>\d+(?:[.,]\d+)*)\s*(?P<k1>k\b|thousand\b)?\s*"
+    r"(?:-|–|to|and)\s*"
+    r"(?P<cur2>[£$€])?\s*(?P<b>\d+(?:[.,]\d+)*)\s*(?P<k2>k\b|thousand\b)?",
+    re.IGNORECASE,
+)
+
+
+def _range(text: str) -> tuple[float, float, str | None] | None:
+    """'4 - 6k', 'between 4 and 6k', '$5 to 8k': the k or symbol on one end applies to both."""
+    m = _RANGE.search(text)
+    if not m or not (m.group("k1") or m.group("k2") or m.group("cur1") or m.group("cur2")):
+        return None
+    k = m.group("k1") or m.group("k2")
+    a = _to_number(m.group("a"), m.group("k1") or (k if _to_number(m.group("a"), None) < 1000 else None))
+    b = _to_number(m.group("b"), m.group("k2") or (k if _to_number(m.group("b"), None) < 1000 else None))
+    return min(a, b), max(a, b), m.group("cur1") or m.group("cur2")
+
+
 def parse_budget(text: str | None) -> tuple[float | None, float | None, str | None]:
     """Return (low, high, currency symbol) from text like '£5,000 - £8k'.
 
@@ -42,6 +61,8 @@ def parse_budget(text: str | None) -> tuple[float | None, float | None, str | No
     """
     if not text:
         return None, None, None
+    if found := _range(text):
+        return found
     amounts, currency = [], None
     for m in _AMOUNT.finditer(text):
         num = m.group("num")
@@ -126,12 +147,20 @@ def parse_due(text: str | None, today: date) -> date | None:
 
 
 def parse_weeks(text: str | None) -> int | None:
-    """'within 6 weeks' -> 6, '2 months' -> 8, 'ASAP' -> None."""
+    """'within 6 weeks' -> 6, '2 months' -> 8, '3 to 4 wks' -> 4, '10 days' -> 2,
+    'a month' -> 4, 'ASAP' -> None. A range gives its upper end."""
     if not text:
         return None
-    t = text.lower()
-    m = re.search(r"(\d+)\s*(?:-|to)?\s*(\d+)?\s*(week|month)s?", t)
+    t = re.sub(r"\b(?:a|an|one)\s+(?=(?:week|wk|month|day|year)s?\b)", "1 ", text.lower())
+    m = re.search(r"(\d+)\s*(?:-|–|to)?\s*(\d+)?\s*(week|wk|month|day|year)s?\b", t)
     if not m:
         return None
     n = int(m.group(2) or m.group(1))
-    return n * 4 if m.group(3) == "month" else n
+    unit = m.group(3)
+    if unit == "month":
+        return n * 4
+    if unit == "year":
+        return n * 52
+    if unit == "day":
+        return -(-n // 7)  # whole weeks, rounded up
+    return n

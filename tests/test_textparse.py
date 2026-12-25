@@ -50,3 +50,25 @@ def test_month_words_are_not_weekdays():
 ])
 def test_parse_weeks(text, weeks):
     assert parse_weeks(text) == weeks
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("between 4 and 6k", (4000.0, 6000.0, None)),
+        ("5 - 8k", (5000.0, 8000.0, None)),
+        ("from 2 to 3 thousand", (2000.0, 3000.0, None)),
+        ("$3000-$5000", (3000.0, 5000.0, "$")),
+    ],
+)
+def test_parse_budget_range_with_one_suffix(text, expected):
+    # The k or symbol on one end of a range applies to both ends.
+    assert parse_budget(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text,weeks",
+    [("3 to 4 wks", 4), ("10 days", 2), ("a month", 4), ("1 year", 52), ("an hour", None)],
+)
+def test_parse_weeks_more_units(text, weeks):
+    assert parse_weeks(text) == weeks
