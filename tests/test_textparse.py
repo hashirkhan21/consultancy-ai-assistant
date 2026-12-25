@@ -118,3 +118,9 @@ def test_parse_weeks_in_words(text, weeks):
 )
 def test_parse_due_relative(text, expected):
     assert parse_due(text, THU) == expected
+
+
+def test_parse_due_day_of_month():
+    assert parse_due("by the 20th", THU) == date(2026, 12, 20)
+    assert parse_due("by the 5th", THU) == date(2027, 1, 5)  # already passed this month
+    assert parse_due("the 1st thing we do", THU) is None

@@ -176,6 +176,21 @@ def parse_due(text: str | None, today: date) -> date | None:
                 d = d.replace(year=today.year + 1)
             return d
 
+    # "by the 20th": the next 20th from the meeting date (this month, or next if it has passed)
+    m = re.search(r"\b(?:by|on|before|until|till)\s+the\s+(\d{1,2})(?:st|nd|rd|th)\b", t)
+    if m:
+        day_n = int(m.group(1))
+        year, month = today.year, today.month
+        for _ in range(3):  # "the 31st" may need to skip a short month
+            try:
+                d = date(year, month, day_n)
+            except ValueError:
+                d = None
+            if d and d >= today:
+                return d
+            year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        return None
+
     m = re.search(r"\bin (\d+) (day|week)s?\b", t)
     if m:
         n = int(m.group(1))
