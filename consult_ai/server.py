@@ -76,7 +76,12 @@ def make_handler(profile: ConsultantProfile, secret: str | None, provider_name: 
                     notes = data.get("notes")
                     if not isinstance(notes, str) or not notes.strip():
                         return self._send(400, {"error": "'notes' (string) is required"})
-                    when = date.fromisoformat(data["date"]) if data.get("date") else None
+                    when = None
+                    if data.get("date"):
+                        try:
+                            when = date.fromisoformat(str(data["date"]).strip())
+                        except ValueError:
+                            return self._send(400, {"error": "'date' must be a date like 2026-12-24"})
                     m = extract(notes, profile, provider, when)
                     return self._send(200, {
                         "summary": m.to_dict(),
