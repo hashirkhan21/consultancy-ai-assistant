@@ -117,3 +117,17 @@ def test_brief_markdown(form, profile):
     md = brief_markdown(build_brief(form, profile), profile)
     assert "read as £3,000 to £5,000" in md
     assert "## Fit: strong" in md
+
+
+@pytest.mark.parametrize("pasted", [
+    "- Name: Jo Park\n- Company: Acme\n- Challenge: onboarding takes three weeks",
+    "1. Name: Jo Park\n2. Company: Acme\n3. Challenge: onboarding takes three weeks",
+    "**Name:** Jo Park\n**Company:** Acme\n**Challenge:** onboarding takes three weeks",
+    "Name - Jo Park\nCompany – Acme\nChallenge — onboarding takes three weeks",
+])
+def test_pasted_forms_with_bullets_bold_or_dashes(pasted):
+    from consult_ai.intake import normalise_form
+
+    assert normalise_form(pasted) == {
+        "contact_name": "Jo Park", "company": "Acme", "challenge": "onboarding takes three weeks",
+    }

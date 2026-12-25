@@ -58,7 +58,10 @@ def normalise_form(raw: dict | str) -> dict[str, str]:
         else:
             pairs, last = {}, None
             for line in stripped.splitlines():
-                m = re.match(r"^\s*([^:]{2,60}):\s*(.*)$", line)
+                # Pasted from an email, Notion or a doc: "- Name: Jo", "1. Name: Jo",
+                # "**Name:** Jo" and "Name - Jo" are the same answer as "Name: Jo".
+                line = re.sub(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+", "", line).replace("**", "")
+                m = re.match(r"^\s*([^:]{2,60}?)\s*(?::|\s[-–—]\s)\s*(.*)$", line)
                 if m and _norm_label(m.group(1)) in _ALIAS_LOOKUP:
                     last = m.group(1)
                     pairs[last] = m.group(2).strip()
