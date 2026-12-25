@@ -307,14 +307,17 @@ def summary_markdown(m: MeetingSummary) -> str:
     return "\n".join(out) + "\n"
 
 
+def _cell(text: str) -> str:
+    """Keep spreadsheets from running a cell as a formula (any text column can come from the notes)."""
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
 def actions_csv(m: MeetingSummary) -> str:
     """CSV that imports into Asana, Trello, ClickUp or a Google Sheet."""
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["Task", "Owner", "Due date", "Due (as written)", "Meeting"])
     for a in m.actions:
-        task = a.task
-        if task[:1] in ("=", "+", "-", "@"):  # keep spreadsheets from running it as a formula
-            task = "'" + task
-        w.writerow([task, a.owner, a.due.isoformat() if a.due else "", a.due_text or "", m.title])
+        w.writerow([_cell(a.task), _cell(a.owner), a.due.isoformat() if a.due else "",
+                    _cell(a.due_text or ""), _cell(m.title)])
     return buf.getvalue()

@@ -83,3 +83,12 @@ def test_model_failure_keeps_offline_result(notes, profile, fake):
     m = extract(notes, profile, fake(error=LLMError("timeout")))
     assert m.source == "offline (model step failed)"
     assert len(m.actions) == 5
+
+
+def test_csv_guards_every_text_column():
+    from consult_ai.meeting import ActionItem, MeetingSummary
+
+    m = MeetingSummary(title="-Kickoff", meeting_date=date(2026, 12, 17), attendees=[], client_contact=None,
+                       actions=[ActionItem(owner="@ops", task="Send =SUM(A1)", due_text="+2 days")])
+    row = actions_csv(m).splitlines()[1]
+    assert row == "Send =SUM(A1),'@ops,,'+2 days,'-Kickoff"
