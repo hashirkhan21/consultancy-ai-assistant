@@ -107,7 +107,7 @@ docker run --env-file .env -p 8080:8080 consult-ai
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q        # 100 tests
+pytest -q        # 104 tests
 ruff check .
 ```
 

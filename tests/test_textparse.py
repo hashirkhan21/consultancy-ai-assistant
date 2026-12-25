@@ -109,3 +109,12 @@ def test_currency_code(text, code):
 )
 def test_parse_weeks_in_words(text, weeks):
     assert parse_weeks(text) == weeks
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [("in two weeks", date(2026, 12, 31)), ("within 3 days", date(2026, 12, 20)),
+     ("in a week", date(2026, 12, 24)), ("in a while", None)],
+)
+def test_parse_due_relative(text, expected):
+    assert parse_due(text, THU) == expected

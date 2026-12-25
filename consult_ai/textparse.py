@@ -122,7 +122,7 @@ def _end_of_month(d: date) -> date:
 
 
 def parse_due(text: str | None, today: date) -> date | None:
-    """Resolve 'by Friday', 'next Tuesday', '12 Jan', '2027-01-12' to a date.
+    """Resolve 'by Friday', 'next Tuesday', 'in two weeks', '12 Jan', '2027-01-12' to a date.
 
     Dates are resolved relative to ``today`` (the meeting date), and a date
     without a year that has already passed rolls into next year.
@@ -149,6 +149,12 @@ def parse_due(text: str | None, today: date) -> date | None:
         return _end_of_month(today)
     if re.search(r"\bnext week\b", t):
         return _next_weekday(today, 0)
+    # "in 3 days", "within two weeks", "in a week"
+    rel = re.sub(r"\b(" + "|".join(_NUMBER_WORDS) + r")\b", lambda m: str(_NUMBER_WORDS[m.group(1)]), t)
+    rel = re.sub(r"\b(?:in|within)\s+an?\s+(?=(?:day|week)\b)", "in 1 ", rel)
+    if m := re.search(r"\b(?:in|within)\s+(\d{1,3})\s+(day|week)s?\b", rel):
+        n = int(m.group(1))
+        return today + timedelta(days=n if m.group(2) == "day" else 7 * n)
 
     for i, name in enumerate(WEEKDAYS):
         if re.search(rf"\b{name[:3]}(?:{name[3:]})?\b", t):
