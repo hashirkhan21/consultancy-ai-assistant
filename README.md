@@ -89,6 +89,14 @@ OPENAI_API_KEY=... OPENAI_MODEL=<your model> LLM_PROVIDER=openai python -m consu
 
 Set `WEBHOOK_SECRET` and send it as the `X-Webhook-Secret` header. A typical flow: form submission → HTTP Request to `/intake` → create a Google Doc from `proposal_markdown` → notify you. See [docs/automation-setup.md](docs/automation-setup.md).
 
+### Run with Docker
+
+```bash
+cp .env.example .env   # then fill it in
+docker build -t consult-ai .
+docker run --env-file .env -p 8080:8080 consult-ai
+```
+
 ## Make it yours
 
 - **Services and prices:** `config/consultant.json` (`keywords` decide which service a form matches).
