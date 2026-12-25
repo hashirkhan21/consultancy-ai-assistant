@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 
 from .config import ConsultantProfile, Service
 from .llm import LLMError, Provider
-from .textparse import parse_budget, parse_weeks
+from .textparse import currency_code, parse_budget, parse_weeks
 
 log = logging.getLogger(__name__)
 
@@ -124,6 +124,8 @@ class ClientBrief:
     risks: list[str] = field(default_factory=list)
     missing_info: list[str] = field(default_factory=list)
     source: str = "offline"
+    # set when the budget is in another currency from the profile's prices
+    budget_currency: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -149,9 +151,12 @@ def match_service(text: str, profile: ConsultantProfile) -> tuple[Service, list[
     return best, best_hits
 
 
-def _score_fit(form: dict, service: Service, low, high, weeks) -> Fit:
+def _score_fit(form: dict, service: Service, low, high, weeks,
+               other_currency: str | None = None) -> Fit:
     score, reasons = 50, []
-    if high is not None:
+    if other_currency:
+        reasons.append(f"budget is in {other_currency}, so it was not compared with your prices")
+    elif high is not None:
         if high < service.min_budget:
             score -= 25
             reasons.append(
@@ -185,13 +190,17 @@ def _score_fit(form: dict, service: Service, low, high, weeks) -> Fit:
     return Fit(score=score, level=level, reasons=reasons)
 
 
-def _missing_questions(form: dict, low, weeks, service_hits) -> list[str]:
+def _missing_questions(form: dict, low, weeks, service_hits,
+                       other_currency: str | None = None) -> list[str]:
     q = []
     if not form.get("goals"):
         q.append("What would a successful outcome look like in six months?")
     elif not re.search(r"\d|%", form["goals"]):
         q.append("Is there a number we can measure success against (hours, revenue, churn)?")
-    if low is None:
+    if other_currency:
+        q.append(f"The budget was given in {other_currency}; confirm the figure in your "
+                 "own currency before quoting.")
+    elif low is None:
         q.append("Is there a budget range you have in mind?")
     if weeks is None:
         q.append("Is there a date this needs to be finished by, and why that date?")
@@ -220,11 +229,23 @@ def _risks(form: dict, service: Service, high, weeks) -> list[str]:
     return risks
 
 
+def _other_currency(budget: str | None, profile: ConsultantProfile) -> str | None:
+    """The budget's currency code when it differs from the one the profile prices in."""
+    theirs = currency_code(budget)
+    ours = currency_code(profile.currency_symbol)
+    if theirs and ours and theirs != ours:
+        return theirs
+    return None
+
+
 def build_brief_offline(form: dict, profile: ConsultantProfile) -> ClientBrief:
     missing = [k for k in REQUIRED_FOR_BRIEF if not form.get(k)]
     if missing:
         raise IntakeError(f"intake form is missing: {', '.join(missing)}")
     low, high, _ = parse_budget(form.get("budget"))
+    other = _other_currency(form.get("budget"), profile)
+    if other:
+        low = high = None  # amounts in another currency are not comparable
     weeks = parse_weeks(form.get("timeline"))
     match_text = " ".join(form.get(k, "") for k in ("challenge", "goals", "tried", "notes"))
     service, hits = match_service(match_text, profile)
@@ -249,9 +270,10 @@ def build_brief_offline(form: dict, profile: ConsultantProfile) -> ClientBrief:
         timeline_weeks=weeks,
         decision_maker=form.get("decision_maker"),
         recommended_service=ServiceMatch(service.key, service.name, reasons),
-        fit=_score_fit(form, service, low, high, weeks),
+        fit=_score_fit(form, service, low, high, weeks, other),
         risks=_risks(form, service, high, weeks),
-        missing_info=_missing_questions(form, low, weeks, hits),
+        missing_info=_missing_questions(form, low, weeks, hits, other),
+        budget_currency=other,
     )
 
 
@@ -325,7 +347,7 @@ def build_brief(form_raw: dict | str, profile: ConsultantProfile,
             service.key, service.name, _clean_list(data["service_reasons"], 4)
         )
         brief.fit = _score_fit(form, service, brief.budget_low, brief.budget_high,
-                               brief.timeline_weeks)
+                               brief.timeline_weeks, brief.budget_currency)
         brief.risks = _clean_list(data["risks"])
         brief.missing_info = _clean_list(data["missing_info"])
         brief.source = provider.name

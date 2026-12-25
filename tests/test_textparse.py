@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from consult_ai.textparse import parse_budget, parse_due, parse_weeks
+from consult_ai.textparse import currency_code, parse_budget, parse_due, parse_weeks
 
 THU = date(2026, 12, 17)  # a Thursday
 
@@ -72,3 +72,24 @@ def test_parse_budget_range_with_one_suffix(text, expected):
 )
 def test_parse_weeks_more_units(text, weeks):
     assert parse_weeks(text) == weeks
+
+
+@pytest.mark.parametrize(
+    "text, code",
+    [
+        ("£5,000", "GBP"),
+        ("$8k", "USD"),
+        ("€3.000", "EUR"),
+        ("PKR 500,000", "PKR"),
+        ("pkr 2 lakh", "PKR"),
+        ("CAD $5,000", "CAD"),
+        ("Rs. 40,000", "INR"),
+        ("about 6000 dollars", "USD"),
+        ("£5k, about 6k dollars", "GBP"),
+        ("5000", None),
+        ("not sure yet", None),
+        (None, None),
+    ],
+)
+def test_currency_code(text, code):
+    assert currency_code(text) == code

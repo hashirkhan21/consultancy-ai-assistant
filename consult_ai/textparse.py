@@ -76,6 +76,37 @@ def parse_budget(text: str | None) -> tuple[float | None, float | None, str | No
     return min(amounts), max(amounts), currency
 
 
+_CODE = re.compile(
+    r"\b(USD|GBP|EUR|PKR|INR|AED|SAR|CAD|AUD|NZD|SGD|CHF|JPY)\b", re.IGNORECASE
+)
+_WORD = {
+    "dollar": "USD", "pound": "GBP", "sterling": "GBP", "euro": "EUR",
+    "rupee": "INR", "dirham": "AED", "riyal": "SAR",
+}
+_SYMBOL = {"£": "GBP", "$": "USD", "€": "EUR", "₹": "INR", "₨": "PKR", "¥": "JPY"}
+
+
+def currency_code(text: str | None) -> str | None:
+    """Best guess at the currency a budget is written in, as an ISO code.
+
+    A written code wins over a symbol, so 'CAD $5,000' is CAD, not USD, and
+    the first symbol wins over a later word ('£5k, about 6k dollars' is GBP).
+    Returns None when the text names no currency at all.
+    """
+    if not text:
+        return None
+    if m := _CODE.search(text):
+        return m.group(1).upper()
+    symbols = [(text.index(s), code) for s, code in _SYMBOL.items() if s in text]
+    if symbols:
+        return min(symbols)[1]
+    if re.search(r"\brs\.?\s*\d", text, re.IGNORECASE):
+        return "INR"
+    if m := re.search(r"\b(" + "|".join(_WORD) + r")s?\b", text, re.IGNORECASE):
+        return _WORD[m.group(1).lower()]
+    return None
+
+
 def _next_weekday(start: date, weekday: int, skip_week: bool = False) -> date:
     days = (weekday - start.weekday()) % 7
     if days == 0:

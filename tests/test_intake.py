@@ -131,3 +131,23 @@ def test_pasted_forms_with_bullets_bold_or_dashes(pasted):
     assert normalise_form(pasted) == {
         "contact_name": "Jo Park", "company": "Acme", "challenge": "onboarding takes three weeks",
     }
+
+
+def test_budget_in_another_currency_is_not_compared(form, profile):
+    form["Budget range"] = "PKR 500,000"
+    b = build_brief(form, profile)
+    assert b.budget_currency == "PKR"
+    assert b.budget_low is None and b.budget_high is None
+    assert "budget is in PKR, so it was not compared with your prices" in b.fit.reasons
+    assert "stated budget covers the recommended service" not in b.fit.reasons
+    assert any("PKR" in q for q in b.missing_info)
+    assert not any("budget range" in q for q in b.missing_info)
+    md = brief_markdown(b, profile)
+    assert "PKR 500,000" in md and "read as" not in md
+
+
+def test_budget_in_the_profile_currency_is_still_compared(form, profile):
+    form["Budget range"] = "GBP 6,000"
+    b = build_brief(form, profile)
+    assert b.budget_currency is None
+    assert b.budget_high == 6000

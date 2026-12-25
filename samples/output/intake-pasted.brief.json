@@ -40,5 +40,6 @@
     "Who else will be involved in the decision?",
     "What has already been tried, and what got in the way?"
   ],
-  "source": "offline"
+  "source": "offline",
+  "budget_currency": null
 }

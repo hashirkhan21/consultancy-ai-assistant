@@ -41,5 +41,6 @@
     "A previous attempt stalled; find out why before repeating the approach."
   ],
   "missing_info": [],
-  "source": "offline"
+  "source": "offline",
+  "budget_currency": null
 }

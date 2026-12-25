@@ -43,7 +43,7 @@ Next steps from your side:
 ## Design choices that matter for client work
 
 - **Prices only come from your profile.** Service names, phases, weeks and fees live in `config/consultant.json`. A model can rewrite the "your situation" paragraph, but it never writes the investment section, so a draft cannot quote a number you didn't set.
-- **Numbers and dates are computed by code.** Budget ranges ("£3,000 - £5k"), timelines ("within 6 weeks") and due dates ("by Friday", "12 Jan", "next week") are parsed relative to the meeting date. If a phrase can't be resolved, it is kept as written instead of guessed.
+- **Numbers and dates are computed by code.** Budget ranges ("£3,000 - £5k"), timelines ("within 6 weeks") and due dates ("by Friday", "12 Jan", "next week") are parsed relative to the meeting date. If a phrase can't be resolved, it is kept as written instead of guessed. A budget in another currency from your profile (for example "PKR 500,000" when you price in £) is not compared with your prices; the brief says so and asks you to confirm the figure.
 - **Owners must be in the meeting.** An action is only assigned to someone on the attendee list; anything else stays a note or shows as "who on your side will take this?".
 - **The model is optional and can fail safely.** If the API is down, rate-limited, refuses, or returns JSON that doesn't match the schema, the workflow keeps the offline result and marks it `offline (model step failed)`.
 - **You own everything.** It runs on your machine with your own API key. No database, no third-party service in the middle.
@@ -107,7 +107,7 @@ docker run --env-file .env -p 8080:8080 consult-ai
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q        # 79 tests
+pytest -q        # 93 tests
 ruff check .
 ```
 
