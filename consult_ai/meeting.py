@@ -286,6 +286,12 @@ def follow_up_email(m: MeetingSummary, profile: ConsultantProfile) -> dict[str, 
     }
 
 
+def _md_cell(text: str) -> str:
+    """Text that stays inside one Markdown table cell: a | would start a new column and a
+    line break would end the row."""
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
 def summary_markdown(m: MeetingSummary) -> str:
     out = [f"# {m.title}", "", f"**Date:** {m.meeting_date:%d %B %Y}  ",
            f"**Attendees:** {', '.join(m.attendees) or 'not listed'}", ""]
@@ -297,7 +303,7 @@ def summary_markdown(m: MeetingSummary) -> str:
         out += ["## Action items", "", "| Owner | Task | Due |", "|---|---|---|"]
         for a in m.actions:
             due = a.due.isoformat() if a.due else (a.due_text or "")
-            out.append(f"| {a.owner} | {a.task} | {due} |")
+            out.append(f"| {_md_cell(a.owner)} | {_md_cell(a.task)} | {_md_cell(due)} |")
         out.append("")
     if m.open_questions:
         out += ["## Open questions"] + [f"- {q}" for q in m.open_questions] + [""]

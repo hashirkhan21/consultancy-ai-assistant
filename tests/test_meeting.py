@@ -92,3 +92,12 @@ def test_csv_guards_every_text_column():
                        actions=[ActionItem(owner="@ops", task="Send =SUM(A1)", due_text="+2 days")])
     row = actions_csv(m).splitlines()[1]
     assert row == "Send =SUM(A1),'@ops,,'+2 days,'-Kickoff"
+
+
+def test_markdown_table_survives_pipes_and_line_breaks():
+    from consult_ai.meeting import ActionItem, MeetingSummary
+
+    m = MeetingSummary(title="Kickoff", meeting_date=date(2026, 12, 17), attendees=["Priya"], client_contact=None,
+                       actions=[ActionItem(owner="Priya", task="Update pricing | discounts\nand send", due_text="Fri")])
+    row = [line for line in summary_markdown(m).splitlines() if line.startswith("| Priya")][0]
+    assert row == "| Priya | Update pricing \\| discounts and send | Fri |"
