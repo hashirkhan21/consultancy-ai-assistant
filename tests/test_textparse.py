@@ -93,3 +93,19 @@ def test_parse_weeks_more_units(text, weeks):
 )
 def test_currency_code(text, code):
     assert currency_code(text) == code
+
+
+@pytest.mark.parametrize(
+    "text, weeks",
+    [
+        ("half a year", 26),
+        ("within a fortnight", 2),
+        ("three weeks", 3),
+        ("two to three months", 12),
+        ("a couple of months", 8),
+        ("a few weeks", 3),
+        ("someone said soon", None),
+    ],
+)
+def test_parse_weeks_in_words(text, weeks):
+    assert parse_weeks(text) == weeks

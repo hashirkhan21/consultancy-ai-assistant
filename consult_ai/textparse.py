@@ -177,12 +177,26 @@ def parse_due(text: str | None, today: date) -> date | None:
     return None
 
 
+_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}
+
+
 def parse_weeks(text: str | None) -> int | None:
     """'within 6 weeks' -> 6, '2 months' -> 8, '3 to 4 wks' -> 4, '10 days' -> 2,
-    'a month' -> 4, 'ASAP' -> None. A range gives its upper end."""
+    'a month' -> 4, 'three weeks' -> 3, 'a fortnight' -> 2, 'half a year' -> 26,
+    'ASAP' -> None. A range gives its upper end."""
     if not text:
         return None
-    t = re.sub(r"\b(?:a|an|one)\s+(?=(?:week|wk|month|day|year)s?\b)", "1 ", text.lower())
+    t = text.lower()
+    t = re.sub(r"\bhalf (?:a|an|one) year\b", "26 weeks", t)
+    t = re.sub(r"\bhalf (?:a|an|one) month\b", "2 weeks", t)
+    t = re.sub(r"\b(?:a|one) fortnight\b|\bfortnight\b", "2 weeks", t)
+    t = re.sub(r"\b(?:a )?couple(?: of)?\s+(?=(?:week|wk|month|day|year)s?\b)", "2 ", t)
+    t = re.sub(r"\b(?:a )?few\s+(?=(?:week|wk|month|day|year)s?\b)", "3 ", t)
+    t = re.sub(r"\b(" + "|".join(_NUMBER_WORDS) + r")\b", lambda m: str(_NUMBER_WORDS[m.group(1)]), t)
+    t = re.sub(r"\b(?:a|an)\s+(?=(?:week|wk|month|day|year)s?\b)", "1 ", t)
     m = re.search(r"(\d+)\s*(?:-|–|to)?\s*(\d+)?\s*(week|wk|month|day|year)s?\b", t)
     if not m:
         return None
