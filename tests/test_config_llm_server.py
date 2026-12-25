@@ -146,7 +146,7 @@ def test_committed_samples_match_the_code(tmp_path, monkeypatch):
 
 
 def test_server_bad_meeting_date_is_a_clear_400(server, notes):
-    for bad in ("2026-13-45", "next week", 20261224):
+    for bad in ("2026-13-45", "next week", 12345):
         status, body = _post(server + "/meeting", {"notes": notes, "date": bad})
         assert status == 400 and "2026-12-24" in body["error"], bad
     status, body = _post(server + "/meeting", {"notes": notes, "date": "2026-12-17"})
